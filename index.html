@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlTag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أحمد سالم لخدمات المحمول</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'cairo': ['Cairo', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563EB',
+                        secondary: '#7C3AED',
+                        accent: '#F59E0B',
+                        dark: '#1F2937',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Cairo', sans-serif;
+            scroll-behavior: smooth; 
+        }
+        
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #2563EB; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #1d4ed8; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body id="bodyTag" class="bg-gray-50 text-gray-800 overflow-x-hidden">
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/201003204730" target="_blank" class="fixed bottom-5 left-5 md:left-auto md:right-5 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg z-[60] hover:scale-110 transition-transform duration-300 animate-bounce">
+        <i class="fa-brands fa-whatsapp text-3xl"></i>
+    </a>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 left-5 z-[60] flex flex-col gap-2"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-md shadow-sm" id="navbar">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <!-- Logo + Name -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center text-white text-xl shadow-lg group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold text-gray-800 leading-tight" id="logo-name">أحمد سالم</span>
+                    <span class="text-xs text-gray-500 font-medium" id="logo-desc">خدمات المحمول</span>
+                </div>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#home" class="nav-link font-semibold hover:text-primary transition-colors" id="nav-home">الرئيسية</a>
+                <a href="#about" class="nav-link font-semibold hover:text-primary transition-colors" id="nav-about">من نحن</a>
+                <a href="#portfolio" class="nav-link font-semibold hover:text-primary transition-colors" id="nav-services">خدماتنا</a>
+                <a href="#shop" class="nav-link font-semibold hover:text-primary transition-colors" id="nav-shop">المتجر</a>
+                <a href="#contact" class="nav-link font-semibold hover:text-primary transition-colors" id="nav-contact">اتصل بنا</a>
+
+                <!-- Auth & Lang Buttons (Dynamic Container) -->
+                <div class="flex items-center gap-3" id="desktop-auth-container">
+                    <!-- Will be populated by JS based on auth state -->
+                </div>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-2xl text-gray-700 focus:outline-none">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t p-4 absolute w-full shadow-xl rounded-b-2xl">
+            <div class="flex flex-col gap-3">
+                <a href="#home" class="block p-2 hover:bg-gray-50 rounded-lg font-medium" id="mob-home">الرئيسية</a>
+                <a href="#about" class="block p-2 hover:bg-gray-50 rounded-lg font-medium" id="mob-about">من نحن</a>
+                <a href="#portfolio" class="block p-2 hover:bg-gray-50 rounded-lg font-medium" id="mob-services">خدماتنا</a>
+                <a href="#shop" class="block p-2 hover:bg-gray-50 rounded-lg font-medium" id="mob-shop">المتجر</a>
+                <a href="#contact" class="block p-2 hover:bg-gray-50 rounded-lg font-medium text-primary font-bold" id="mob-contact">اتصل بنا</a>
+                <div class="h-px bg-gray-200 my-1"></div>
+                
+                <!-- Mobile Auth Section -->
+                <div id="mobile-auth-container" class="flex flex-col gap-2">
+                    <!-- Will be populated by JS -->
+                </div>
+
+                <button onclick="toggleLanguage()" class="block w-full text-right p-2 hover:text-primary font-bold"><i class="fa-solid fa-language"></i> <span id="mob-lang">English</span></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-50 via-white to-purple-50 -z-10"></div>
+        <div class="absolute top-20 right-10 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float"></div>
+        <div class="absolute bottom-20 left-10 w-72 h-72 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float-delayed"></div>
+
+        <div class="container mx-auto px-6 flex flex-col lg:flex-row items-center gap-12">
+            <!-- Text Content -->
+            <div class="lg:w-1/2 text-center lg:text-right reveal">
+                <div class="inline-block px-4 py-1 mb-4 rounded-full bg-blue-100 text-blue-700 text-sm font-bold border border-blue-200" id="hero-badge">
+                    <i class="fa-solid fa-star text-yellow-400 ml-1"></i> أفضل مركز صيانة في المنطقة
+                </div>
+                <h1 id="hero-title" class="text-4xl lg:text-6xl font-black text-gray-900 leading-tight mb-6">
+                    احصل على هاتفك <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">مثل الجديد تماماً</span>
+                </h1>
+                <p id="hero-desc" class="text-lg text-gray-600 mb-8 leading-relaxed">
+                    في أحمد سالم لخدمات المحمول، نحن نجمع بين الخبرة الفنية والأدوات الأحدث لتقديم خدمات صيانة سريعة، وبيع أجهزة وأكسسوارات أصلية بضمان حقيقي.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <button onclick="bookRepair()" id="hero-btn-book" class="cursor-pointer px-8 py-4 bg-primary text-white rounded-full font-bold text-lg shadow-lg hover:bg-blue-700 hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wrench"></i> احجز موعد صيانة
+                    </button>
+                    <a href="#shop" id="hero-btn-shop" class="px-8 py-4 bg-white text-primary border-2 border-primary rounded-full font-bold text-lg hover:bg-blue-50 transition-all duration-300 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cart-shopping"></i> تصفح المتجر
+                    </a>
+                </div>
+            </div>
+            <!-- Animation Placeholder -->
+            <div class="lg:w-1/2 relative flex justify-center reveal delay-200">
+                <div class="relative w-80 h-[450px] animate-float">
+                    <div class="absolute inset-0 bg-gradient-to-b from-gray-800 to-gray-900 rounded-[3rem] border-4 border-gray-700 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-4">
+                        <div class="w-full h-full bg-white rounded-[2.5rem] relative overflow-hidden flex items-center justify-center bg-blue-50">
+                            <div class="text-center">
+                                <i class="fa-solid fa-microchip text-6xl text-primary animate-pulse-slow mb-4"></i>
+                                <div class="h-2 w-32 bg-gray-200 rounded-full mx-auto mb-2"></div>
+                                <div class="h-2 w-24 bg-gray-200 rounded-full mx-auto"></div>
+                            </div>
+                            <i class="fa-solid fa-screwdriver-wrench absolute top-10 right-10 text-3xl text-accent animate-bounce"></i>
+                            <i class="fa-solid fa-shield-halved absolute bottom-20 left-5 text-4xl text-green-500 animate-pulse"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
+            <div class="md:w-1/2 reveal">
+                <div class="relative">
+                    <img src="https://picsum.photos/seed/tech/600/400" alt="فريق العمل" class="rounded-2xl shadow-2xl w-full object-cover">
+                    <div class="absolute -bottom-6 -right-6 bg-white p-4 rounded-xl shadow-lg hidden md:block">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-green-100 p-2 rounded-full text-green-600">
+                                <i class="fa-solid fa-certificate"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold" id="about-cert">معتمدون</h4>
+                                <p class="text-xs text-gray-500">شهادات خبرة دولية</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 reveal delay-100">
+                <h2 class="text-3xl font-bold mb-6" id="about-title">من نحن؟ <span class="text-primary">أحمد سالم</span></h2>
+                <p id="about-desc" class="text-gray-600 mb-6 leading-relaxed">
+                    نحن لسنا مجرد ورشة صيانة عادية. نحن فريق متخصص في هندسة الاتصالات، نسعى دائماً لتقديم حلول تقنية ذكية لأعطال الهواتف الذكية.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio/Services Section -->
+    <section id="portfolio" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-3xl font-bold mb-4" id="services-title">خدماتنا المميزة</h2>
+                <p class="text-gray-500" id="services-desc">نغطي كافة احتياجاتك من الإصلاح إلى التزويد</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="group bg-gray-50 rounded-2xl p-8 hover:bg-white hover:shadow-2xl transition-all duration-300 border border-transparent hover:border-blue-100 reveal">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-primary text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" id="serv-1-title">صيانة الهواتف</h3>
+                    <p class="text-gray-600 mb-4" id="serv-1-desc">إصلاح جميع أنواع الأعطال البرمجية والهاردوير للهواتف الذكية بأحدث الأجهزة.</p>
+                    <button onclick="bookRepair()" class="cursor-pointer text-primary font-bold hover:text-blue-800 flex items-center gap-1">
+                        <span id="serv-1-link">اطلب الخدمة</span> <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+                <div class="group bg-gray-50 rounded-2xl p-8 hover:bg-white hover:shadow-2xl transition-all duration-300 border border-transparent hover:border-purple-100 reveal delay-100">
+                    <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center text-secondary text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-mobile-screen"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" id="serv-2-title">بيع الأجهزة</h3>
+                    <p class="text-gray-600 mb-4" id="serv-2-desc">توفير أحدث الهواتفات المستعملة والجديدة بأسعار منافسة وضمان جودة.</p>
+                    <a href="#shop" class="text-secondary font-bold hover:text-purple-800 flex items-center gap-1">
+                        <span id="serv-2-link">تصفح الأجهزة</span> <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+                <div class="group bg-gray-50 rounded-2xl p-8 hover:bg-white hover:shadow-2xl transition-all duration-300 border border-transparent hover:border-yellow-100 reveal delay-200">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center text-accent text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" id="serv-3-title">خدمات الشبكات</h3>
+                    <p class="text-gray-600 mb-4" id="serv-3-desc">تثبيت وصيانة الشبكات الداخلية والكاميرات والأنظمة الأمنية.</p>
+                    <button onclick="bookRepair()" class="cursor-pointer text-accent font-bold hover:text-yellow-600 flex items-center gap-1">
+                        <span id="serv-3-link">استفسر الآن</span> <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop Section -->
+    <section id="shop" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold mb-10 text-center" id="shop-title">منتجات مميزة</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow group reveal">
+                    <div class="h-48 bg-gray-200 relative overflow-hidden">
+                        <img src="https://picsum.photos/seed/phone1/300/300" alt="منتج" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">-10%</div>
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-bold text-lg mb-1">آيفون 13 برو</h4>
+                        <p class="text-gray-500 text-sm mb-3">ذاكرة 128 جيجا</p>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-primary">1200$</span>
+                            <button onclick="addToCart('iPhone 13 Pro')" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow group reveal delay-75">
+                    <div class="h-48 bg-gray-200 relative overflow-hidden">
+                        <img src="https://picsum.photos/seed/headset/300/300" alt="منتج" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-bold text-lg mb-1">سماعات سوني</h4>
+                        <p class="text-gray-500 text-sm mb-3">عازلة للضوضاء</p>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-primary">250$</span>
+                            <button onclick="addToCart('Sony Headset')" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow group reveal delay-150">
+                    <div class="h-48 bg-gray-200 relative overflow-hidden">
+                        <img src="https://picsum.photos/seed/charger/300/300" alt="منتج" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-bold text-lg mb-1">شاحن سريع</h4>
+                        <p class="text-gray-500 text-sm mb-3">20 فولت</p>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-primary">30$</span>
+                            <button onclick="addToCart('Fast Charger')" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow group reveal delay-200">
+                    <div class="h-48 bg-gray-200 relative overflow-hidden">
+                        <img src="https://picsum.photos/seed/case/300/300" alt="منتج" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-bold text-lg mb-1">كفر واقي</h4>
+                        <p class="text-gray-500 text-sm mb-3">مضاد للصدمات</p>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-primary">15$</span>
+                            <button onclick="addToCart('Protective Case')" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="relative py-20 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-secondary to-blue-600"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="flex flex-col md:flex-row gap-12">
+                <div class="md:w-1/2 reveal">
+                    <h2 class="text-4xl font-bold mb-6" id="contact-title">تواصل معنا</h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl backdrop-blur-sm">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-blue-200" id="label-phone">اتصل بنا</p>
+                                <a href="tel:+201003204730" class="text-xl font-bold hover:text-accent transition-colors" dir="ltr">01003204730</a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl backdrop-blur-sm">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-blue-200" id="label-address">العنوان</p>
+                                <p class="font-bold">أشمون-المنوفية</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex gap-4">
+                        <a href="https://wa.me/201003204730" target="_blank" class="w-10 h-10 bg-white text-secondary rounded-full flex items-center justify-center hover:bg-green-500 hover:text-white transition-colors">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                        <a href="https://web.facebook.com/iimoudyii/" target="_blank" class="w-10 h-10 bg-white text-secondary rounded-full flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="https://instagram.com" target="_blank" class="w-10 h-10 bg-white text-secondary rounded-full flex items-center justify-center hover:bg-pink-500 hover:text-white transition-colors">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="md:w-1/2 bg-white rounded-2xl p-8 text-gray-800 shadow-2xl reveal delay-100">
+                    <h3 class="text-2xl font-bold mb-6" id="form-title">أرسل رسالة</h3>
+                    <form id="contactForm" onsubmit="handleContactSubmit(event)">
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold mb-2" id="lbl-name">الاسم</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold mb-2" id="lbl-phone">رقم الهاتف</label>
+                            <input type="tel" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold mb-2" id="lbl-msg">الرسالة</label>
+                            <textarea id="contactMessage" rows="3" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-secondary text-white font-bold py-3 rounded-xl hover:bg-purple-700 transition-all duration-300 flex justify-center items-center gap-2">
+                            <span id="btn-send">إرسال</span>
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-gray-300 py-8">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p id="footer-copyright">&copy; 2023 أحمد سالم لخدمات المحمول. جميع الحقوق محفوظة.</p>
+            <div class="flex gap-4">
+                <a href="https://wa.me/201003204730" target="_blank" class="hover:text-white transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="https://facebook.com/YourPageName" target="_blank" class="hover:text-white transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="hover:text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-50 transition-opacity duration-300 opacity-0">
+        <div class="bg-white rounded-3xl w-full max-w-md p-8 relative transform scale-95 transition-transform duration-300" id="authModalContent">
+            <button id="closeModal" class="absolute top-4 left-4 text-gray-400 hover:text-gray-800 text-2xl focus:outline-none">&times;</button>
+            
+            <div class="text-center mb-6">
+                <h2 id="modalTitle" class="text-2xl font-bold text-gray-800">تسجيل الدخول</h2>
+                <p class="text-sm text-gray-500" id="modalDesc">مرحباً بعودتك إلينا</p>
+            </div>
+            
+            <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                <!-- Name Field (Only for Register) -->
+                <div id="nameFieldContainer" class="mb-4 hidden">
+                    <label class="block text-sm font-bold text-gray-700 mb-2" id="lbl-name-auth">الاسم الكامل</label>
+                    <input type="text" id="authName" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50" placeholder="الاسم الثنائي">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-bold text-gray-700 mb-2" id="lbl-email">البريد الإلكتروني</label>
+                    <input type="email" id="authEmail" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-sm font-bold text-gray-700" id="lbl-pass">كلمة المرور</label>
+                    </div>
+                    <input type="password" id="authPass" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50" placeholder="••••••" required>
+                </div>
+                <button type="submit" id="authBtn" class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-all duration-300 shadow-lg">
+                    <span id="authBtnText">دخول</span>
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-gray-500 text-sm">
+                <span id="toggleAuth" class="cursor-pointer text-primary font-bold hover:underline">ليس لديك حساب؟ سجل الآن</span>
+            </p>
+            
+            <!-- Demo Info Hint -->
+            <div class="mt-4 p-3 bg-blue-50 rounded-lg text-xs text-blue-600 text-center border border-blue-100">
+                <i class="fa-solid fa-info-circle"></i> 
+                <span id="demo-hint">جرب الدخول بـ: ahmed@example.com / 123456</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // --- Authentication Logic (Simulation) ---
+        
+        // Mock Database
+        const mockUsers = [
+            { name: 'Ahmed Salem', email: 'ahmed@example.com', pass: '123456' }
+        ];
+
+        // State
+        let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+        // --- Language System ---
+        let currentLang = 'ar';
+
+        const translations = {
+            ar: {
+                logoName: "أحمد سالم", logoDesc: "خدمات المحمول",
+                home: "الرئيسية", about: "من نحن", services: "خدماتنا", shop: "المتجر", contact: "اتصل بنا",
+                login: "تسجيل الدخول", signup: "حساب جديد", logout: "خروج", langBtn: "English",
+                welcome: "مرحباً",
+                badge: "أفضل مركز صيانة في المنطقة",
+                heroTitle: "احصل على هاتفك <br><span class='text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary'>مثل الجديد تماماً</span>",
+                heroDesc: "في أحمد سالم لخدمات المحمول، نحن نجمع بين الخبرة الفنية والأدوات الأحدث لتقديم خدمات صيانة سريعة.",
+                btnBook: "احجز موعد صيانة", btnShop: "تصفح المتجر",
+                cert: "معتمدون", aboutTitle: "من نحن؟ <span class='text-primary'>أحمد سالم</span>",
+                aboutDesc: "نحن لسنا مجرد ورشة صيانة عادية. نحن فريق متخصص في هندسة الاتصالات.",
+                servicesTitle: "خدماتنا المميزة", servicesDesc: "نغطي كافة احتياجاتك",
+                s1t: "صيانة الهواتف", s1d: "إصلاح جميع أنواع الأعطال البرمجية والهاردوير للهواتف الذكية بأحدث الأجهزة.", s1link: "اطلب الخدمة",
+                s2t: "بيع الأجهزة", s2d: "توفير أحدث الهواتفات المستعملة والجديدة بأسعار منافسة وضمان جودة.", s2link: "تصفح الأجهزة",
+                s3t: "خدمات الشبكات", s3d: "تثبيت وصيانة الشبكات الداخلية والكاميرات والأنظمة الأمنية.", s3link: "استفسر الآن",
+                contactTitle: "تواصل معنا", labelPhone: "اتصل بنا", labelAddress: "العنوان",
+                formTitle: "أرسل رسالة", repairFormTitle: "حجز موعد صيانة",
+                lblName: "الاسم", lblPhone: "رقم الهاتف", lblMsg: "الرسالة",
+                lblNameAuth: "الاسم الكامل",
+                btnSend: "إرسال", btnSendRepair: "إرسال الطلب",
+                footerCopy: "&copy; 2023 أحمد سالم لخدمات المحمول. جميع الحقوق محفوظة.",
+                mLogin: "تسجيل الدخول", mDesc: "مرحباً بعودتك إلينا",
+                lblEmail: "البريد الإلكتروني", lblPass: "كلمة المرور", lblForgot: "نسيت كلمة المرور؟",
+                btnLogin: "دخول", btnSignup: "تسجيل",
+                toggleLogin: "ليس لديك حساب؟ سجل الآن", toggleSignup: "لديك حساب بالفعل؟ سجل دخول",
+                demoHint: "جرب الدخول بـ: ahmed@example.com / 123456",
+                authSuccess: "تم تسجيل الدخول بنجاح", authFail: "بيانات الدخول غير صحيحة",
+                regSuccess: "تم إنشاء الحساب بنجاح", regExist: "البريد الإلكتروني مسجل مسبقاً",
+                logoutMsg: "تم تسجيل الخروج"
+            },
+            en: {
+                logoName: "Ahmed Salem", logoDesc: "Mobile Services",
+                home: "Home", about: "About Us", services: "Services", shop: "Shop", contact: "Contact",
+                login: "Login", signup: "Sign Up", logout: "Logout", langBtn: "العربية",
+                welcome: "Welcome",
+                badge: "Best Repair Center in Town",
+                heroTitle: "Get Your Phone <br><span class='text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary'>Like Brand New</span>",
+                heroDesc: "At Ahmed Salem Mobile Services, we combine technical expertise with the latest tools to provide fast repair services.",
+                btnBook: "Book a Repair", btnShop: "Shop Now",
+                cert: "Certified", aboutTitle: "Who Are We? <span class='text-primary'>Ahmed Salem</span>",
+                aboutDesc: "We are not just an ordinary repair shop. We are a team specializing in communication engineering.",
+                servicesTitle: "Our Services", servicesDesc: "We cover all your needs from repair to supply",
+                s1t: "Phone Repair", s1d: "Repairing all software and hardware malfunctions for smartphones.", s1link: "Request Service",
+                s2t: "Device Sales", s2d: "Providing the latest used and new phones.", s2link: "Browse Devices",
+                s3t: "Network Services", s3d: "Installing and maintaining networks, cameras, and security systems.", s3link: "Inquire Now",
+                contactTitle: "Contact Us", labelPhone: "Call Us", labelAddress: "Address",
+                formTitle: "Send a Message", repairFormTitle: "Book a Repair",
+                lblName: "Name", lblPhone: "Phone Number", lblMsg: "Message",
+                lblNameAuth: "Full Name",
+                btnSend: "Send", btnSendRepair: "Send Request",
+                footerCopy: "&copy; 2023 Ahmed Salem Mobile Services. All rights reserved.",
+                mLogin: "Login", mDesc: "Welcome back to us",
+                lblEmail: "Email", lblPass: "Password", lblForgot: "Forgot Password?",
+                btnLogin: "Login", btnSignup: "Sign Up",
+                toggleLogin: "Don't have an account? Sign Up", toggleSignup: "Already have an account? Login",
+                demoHint: "Try: ahmed@example.com / 123456",
+                authSuccess: "Login Successful", authFail: "Invalid credentials",
+                regSuccess: "Account Created Successfully", regExist: "Email already registered",
+                logoutMsg: "Logged out successfully"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            applyLanguage();
+            renderAuthUI(); // Re-render auth buttons to update language
+        }
+
+        function applyLanguage() {
+            const data = translations[currentLang];
+            const html = document.getElementById('htmlTag');
+            const body = document.getElementById('bodyTag');
+
+            if (currentLang === 'ar') {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+                body.classList.remove('font-inter');
+                body.classList.add('font-cairo');
+            } else {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', 'en');
+                body.classList.remove('font-cairo');
+                body.classList.add('font-inter');
+            }
+
+            document.getElementById('logo-name').innerText = data.logoName;
+            document.getElementById('logo-desc').innerText = data.logoDesc;
+            document.getElementById('nav-home').innerText = data.home;
+            document.getElementById('nav-about').innerText = data.about;
+            document.getElementById('nav-services').innerText = data.services;
+            document.getElementById('nav-shop').innerText = data.shop;
+            document.getElementById('nav-contact').innerText = data.contact;
+
+            document.getElementById('mob-home').innerText = data.home;
+            document.getElementById('mob-about').innerText = data.about;
+            document.getElementById('mob-services').innerText = data.services;
+            document.getElementById('mob-shop').innerText = data.shop;
+            document.getElementById('mob-contact').innerText = data.contact;
+            document.getElementById('mob-lang').innerText = data.langBtn;
+
+            document.getElementById('hero-badge').innerHTML = `<i class="fa-solid fa-star text-yellow-400 ml-1"></i> ${data.badge}`;
+            document.getElementById('hero-title').innerHTML = data.heroTitle;
+            document.getElementById('hero-desc').innerText = data.heroDesc;
+            document.getElementById('hero-btn-book').innerHTML = `<i class="fa-solid fa-wrench"></i> ${data.btnBook}`;
+            document.getElementById('hero-btn-shop').innerHTML = `<i class="fa-solid fa-cart-shopping"></i> ${data.btnShop}`;
+
+            document.getElementById('about-cert').innerText = data.cert;
+            document.getElementById('about-title').innerHTML = data.aboutTitle;
+            document.getElementById('about-desc').innerText = data.aboutDesc;
+
+            document.getElementById('services-title').innerText = data.servicesTitle;
+            document.getElementById('services-desc').innerText = data.servicesDesc;
+            document.getElementById('serv-1-title').innerText = data.s1t;
+            document.getElementById('serv-1-desc').innerText = data.s1d;
+            document.getElementById('serv-1-link').innerText = data.s1link;
+            document.getElementById('serv-2-title').innerText = data.s2t;
+            document.getElementById('serv-2-desc').innerText = data.s2d;
+            document.getElementById('serv-2-link').innerText = data.s2link;
+            document.getElementById('serv-3-title').innerText = data.s3t;
+            document.getElementById('serv-3-desc').innerText = data.s3d;
+            document.getElementById('serv-3-link').innerText = data.s3link;
+
+            document.getElementById('contact-title').innerText = data.contactTitle;
+            document.getElementById('label-phone').innerText = data.labelPhone;
+            document.getElementById('label-address').innerText = data.labelAddress;
+            document.getElementById('lbl-name').innerText = data.lblName;
+            document.getElementById('lbl-phone').innerText = data.lblPhone;
+            document.getElementById('lbl-msg').innerText = data.lblMsg;
+            document.getElementById('footer-copyright').innerHTML = data.footerCopy;
+
+            document.getElementById('form-title').innerText = data.formTitle;
+            document.getElementById('btn-send').innerText = data.btnSend;
+
+            updateModalUI();
+        }
+
+        // --- Auth UI Rendering ---
+        function renderAuthUI() {
+            const data = translations[currentLang];
+            const desktopContainer = document.getElementById('desktop-auth-container');
+            const mobileContainer = document.getElementById('mobile-auth-container');
+
+            if (currentUser) {
+                // Logged In
+                const greeting = `${data.welcome}, ${currentUser.name.split(' ')[0]}`;
+                
+                // Desktop
+                desktopContainer.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="hidden sm:flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full">
+                            <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">
+                                ${currentUser.name.charAt(0).toUpperCase()}
+                            </div>
+                            <span class="font-bold text-gray-700 text-sm">${currentUser.name.split(' ')[0]}</span>
+                        </div>
+                        <button onclick="logout()" class="px-4 py-2 border border-red-500 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all duration-300 font-bold text-sm">
+                            ${data.logout}
+                        </button>
+                    </div>
+                    <button onclick="toggleLanguage()" class="px-3 py-2 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors font-bold border border-gray-300">
+                        <i class="fa-solid fa-language"></i> <span>${data.langBtn}</span>
+                    </button>
+                `;
+
+                // Mobile
+                mobileContainer.innerHTML = `
+                    <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                        <div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold">
+                            ${currentUser.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-xs text-gray-500">${data.welcome}</p>
+                            <p class="font-bold text-gray-800 text-sm">${currentUser.name}</p>
+                        </div>
+                        <button onclick="logout()" class="text-red-500 font-bold text-sm border border-red-500 px-3 py-1 rounded-full hover:bg-red-50">
+                            ${data.logout}
+                        </button>
+                    </div>
+                `;
+
+            } else {
+                // Guest
+                // Desktop
+                desktopContainer.innerHTML = `
+                    <button onclick="toggleLanguage()" class="px-3 py-2 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors font-bold border border-gray-300">
+                        <i class="fa-solid fa-language"></i> <span>${data.langBtn}</span>
+                    </button>
+                    <button onclick="openAuthModal('login')" class="px-4 py-2 border border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-all duration-300 font-bold">${data.login}</button>
+                    <button onclick="openAuthModal('register')" class="px-4 py-2 bg-primary text-white rounded-full hover:bg-blue-700 transition-all duration-300 shadow-md hover:shadow-lg font-bold">${data.signup}</button>
+                `;
+
+                // Mobile
+                mobileContainer.innerHTML = `
+                    <button onclick="openAuthModal('login')" class="block w-full text-right p-2 hover:text-primary font-bold text-sm border-b border-gray-100">${data.login}</button>
+                    <button onclick="openAuthModal('register')" class="block w-full text-right p-2 text-primary font-bold text-sm">${data.signup}</button>
+                `;
+            }
+        }
+
+        // --- Auth Logic ---
+        function openAuthModal(mode) {
+            isLoginMode = mode === 'login';
+            updateModalUI();
+            const authModal = document.getElementById('authModal');
+            const authModalContent = document.getElementById('authModalContent');
+            
+            authModal.classList.remove('hidden');
+            setTimeout(() => {
+                authModal.classList.remove('opacity-0');
+                authModalContent.classList.remove('scale-95');
+                authModalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeAuthModal() {
+            const authModal = document.getElementById('authModal');
+            const authModalContent = document.getElementById('authModalContent');
+
+            authModal.classList.add('opacity-0');
+            authModalContent.classList.remove('scale-100');
+            authModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                authModal.classList.add('hidden');
+            }, 300);
+        }
+
+        function updateModalUI() {
+            const data = translations[currentLang];
+            document.getElementById('lbl-email').innerText = data.lblEmail;
+            document.getElementById('lbl-pass').innerText = data.lblPass;
+            document.getElementById('lbl-name-auth').innerText = data.lblNameAuth;
+            document.getElementById('demo-hint').innerText = data.demoHint;
+
+            const nameContainer = document.getElementById('nameFieldContainer');
+
+            if (isLoginMode) {
+                document.getElementById('modalTitle').textContent = data.mLogin;
+                document.getElementById('modalDesc').textContent = data.mDesc;
+                document.getElementById('authBtnText').textContent = data.btnLogin;
+                document.getElementById('toggleAuth').textContent = data.toggleLogin;
+                nameContainer.classList.add('hidden');
+                document.getElementById('authName').removeAttribute('required');
+            } else {
+                document.getElementById('modalTitle').textContent = currentLang === 'ar' ? "إنشاء حساب جديد" : "Create Account";
+                document.getElementById('modalDesc').textContent = currentLang === 'ar' ? "انضم إلينا اليوم" : "Join us today";
+                document.getElementById('authBtnText').textContent = data.btnSignup;
+                document.getElementById('toggleAuth').textContent = data.toggleSignup;
+                nameContainer.classList.remove('hidden');
+                document.getElementById('authName').setAttribute('required', 'true');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            renderAuthUI();
+            showToast(translations[currentLang].logoutMsg, 'success');
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const data = translations[currentLang];
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPass').value;
+            const name = document.getElementById('authName').value;
+            const btn = document.getElementById('authBtn');
+            
+            const originalText = document.getElementById('authBtnText').textContent;
+            document.getElementById('authBtnText').innerHTML = '<span class="loader border-white border-t-transparent"></span>';
+            btn.disabled = true;
+
+            // Simulate Network Delay
+            await new Promise(r => setTimeout(r, 1500));
+
+            try {
+                if (isLoginMode) {
+                    // Login Logic
+                    const user = mockUsers.find(u => u.email === email && u.pass === password);
+                    if (user) {
+                        currentUser = user;
+                        localStorage.setItem('currentUser', JSON.stringify(user));
+                        showToast(data.authSuccess, 'success');
+                        closeAuthModal();
+                        e.target.reset();
+                        renderAuthUI();
+                    } else {
+                        showToast(data.authFail, 'error');
+                    }
+                } else {
+                    // Register Logic
+                    const existing = mockUsers.find(u => u.email === email);
+                    if (existing) {
+                        showToast(data.regExist, 'error');
+                    } else {
+                        const newUser = { name, email, pass: password };
+                        mockUsers.push(newUser);
+                        currentUser = newUser;
+                        localStorage.setItem('currentUser', JSON.stringify(newUser));
+                        showToast(data.regSuccess, 'success');
+                        closeAuthModal();
+                        e.target.reset();
+                        renderAuthUI();
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('Error', 'error');
+            } finally {
+                document.getElementById('authBtnText').textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // --- Book Repair Function ---
+        function bookRepair() {
+            const data = translations[currentLang];
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('form-title').innerText = data.repairFormTitle;
+            document.getElementById('btn-send').innerText = data.btnSendRepair;
+
+            const msgArea = document.getElementById('contactMessage');
+            if (msgArea && msgArea.value.trim() === "") {
+                msgArea.value = currentLang === 'ar' 
+                    ? "السلام عليكم، أرغب في حجز موعد لصيانة هاتفي." 
+                    : "Hello, I would like to book a repair appointment for my phone.";
+            }
+            showToast(currentLang === 'ar' ? "تم التوجيه لنموذج الصيانة" : "Redirected to repair form", 'success');
+        }
+
+        // --- UI Logic ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileMenuBtn.querySelector('i');
+            if(mobileMenu.classList.contains('hidden')) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            }
+        });
+
+        document.querySelectorAll('#mobile-menu a, #mobile-menu button').forEach(link => {
+            link.addEventListener('click', () => {
+                if(!link.closest('#mobile-auth-container')) {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenuBtn.querySelector('i').classList.remove('fa-xmark');
+                    mobileMenuBtn.querySelector('i').classList.add('fa-bars');
+                }
+            });
+        });
+
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-xmark';
+
+            toast.className = `${colors} text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 transform translate-x-full transition-transform duration-300 min-w-[300px]`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-xl"></i><span class="font-bold">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => toast.classList.remove('translate-x-full'), 100);
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function addToCart(productName) {
+            const msg = currentLang === 'ar' ? `تمت إضافة "${productName}" إلى السلة` : `"${productName}" added to cart`;
+            showToast(msg, 'success');
+        }
+
+        async function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = e.target.querySelector('input[type="text"]').value;
+            const phone = e.target.querySelector('input[type="tel"]').value;
+            const message = e.target.querySelector('textarea').value;
+            const btn = e.target.querySelector('button');
+            const originalContent = btn.innerHTML;
+            
+            btn.innerHTML = '<span class="loader border-white border-t-transparent"></span> Sending...';
+            btn.disabled = true;
+
+            try {
+                // Simulate backend call
+                await new Promise(r => setTimeout(r, 1500));
+                
+                showToast(currentLang === 'ar' ? "تم إرسال رسالتك بنجاح" : "Message sent successfully", 'success');
+                e.target.reset();
+                const dataLang = translations[currentLang];
+                document.getElementById('form-title').innerText = dataLang.formTitle;
+                document.getElementById('btn-send').innerText = dataLang.btnSend;
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server.', 'error');
+            } finally {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }
+        }
+
+        const closeModalBtn = document.getElementById('closeModal');
+        const toggleAuthBtn = document.getElementById('toggleAuth');
+
+        closeModalBtn.addEventListener('click', closeAuthModal);
+        document.getElementById('authModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('authModal')) closeAuthModal();
+        });
+
+        toggleAuthBtn.addEventListener('click', () => {
+            isLoginMode = !isLoginMode;
+            updateModalUI();
+        });
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-md');
+                nav.classList.replace('bg-white/90', 'bg-white/95');
+            } else {
+                nav.classList.remove('shadow-md');
+                nav.classList.replace('bg-white/95', 'bg-white/90');
+            }
+        });
+
+        // Initialize
+        renderAuthUI();
+    </script>
+</body>
+</html>
